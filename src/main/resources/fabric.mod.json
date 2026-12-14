@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "bbsvrmocap",
+	"version": "${version}",
+	"name": "BBS VR Mocap",
+	"description": "Record VR motion capture (Vivecraft) into a BBS FS replay as keyframes.",
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.bbsvr.mocap.VrMocapKeys"],
+		"bbs-client-addon": ["com.bbsvr.mocap.VrMocapClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"bbs": ">=2.7-1.20.1",
+		"vivecraft": "*"
+	}
+}
