@@ -3,9 +3,11 @@ package com.bbsvr.mocap;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
 
-/** A single Vivecraft pose in Minecraft world coordinates. */
+/** One interpolated Vivecraft pose. Positions and rotations are in Minecraft world space. */
 public record VrFrame(
     Vec3d headPosition,
+    float headYaw,
+    float headPitch,
     Quaternionf headRotation,
     Vec3d leftHand,
     Quaternionf leftHandRotation,
@@ -15,10 +17,14 @@ public record VrFrame(
     Vec3d rightElbow,
     Vec3d leftFoot,
     Vec3d rightFoot,
+    Quaternionf leftFootRotation,
+    Quaternionf rightFootRotation,
     Vec3d leftKnee,
     Vec3d rightKnee,
     Vec3d waist,
-    Quaternionf waistRotation
+    Quaternionf waistRotation,
+    float waistYaw,
+    boolean seated
 )
 {
 }

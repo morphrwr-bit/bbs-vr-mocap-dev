@@ -1,16 +1,18 @@
 package com.bbsvr.mocap;
 
-/** One tick of captured world-space motion, before it is converted to BBS tracks. */
+/** One high-frequency capture sample, mapped to fractional BBS timeline ticks. */
 public class VrSample
 {
-    public int tick;
-
+    public float tick;
     public double x;
     public double y;
     public double z;
-    public float yaw;
-
+    public double bodyYaw;
+    public double headYaw;
+    public double headHeight;
     public double gaitPhase;
     public double horizontalSpeed;
+    public double crouch;
+    public boolean seated;
     public VrFrame frame;
 }

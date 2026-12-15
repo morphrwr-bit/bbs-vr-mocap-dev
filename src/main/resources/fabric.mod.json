@@ -3,7 +3,7 @@
 	"id": "bbsvrmocap",
 	"version": "${version}",
 	"name": "BBS VR Mocap",
-	"description": "Record VR motion capture (Vivecraft) into a BBS FS replay as keyframes.",
+	"description": "Two distinct VR capture profiles for rigid cube rigs and articulated BBS IK rigs.",
 	"license": "MIT",
 	"environment": "client",
 	"entrypoints": {

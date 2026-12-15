@@ -24,7 +24,11 @@ public class VrMocapClient implements BBSAddonMod
 
     private static UIElement createControls(UIFilmPanel panel, Supplier<Replay> replay)
     {
-        UIButton arm = new UIButton(IKey.raw("Arm VR recording (Transform + Pose)"), (b) ->
+        UIButton blocky = new UIButton(IKey.raw("PROFILE 1: Blocky / rigid cubes"), (b) ->
+            VrRecorder.setStyle(VrRecorder.Style.BLOCKY));
+        UIButton articulated = new UIButton(IKey.raw("PROFILE 2: Articulated / joints + BBS IK"), (b) ->
+            VrRecorder.setStyle(VrRecorder.Style.ARTICULATED));
+        UIButton arm = new UIButton(IKey.raw("Arm capture (then press F8)"), (b) ->
         {
             Replay current = replay.get();
             if (current != null)
@@ -33,11 +37,6 @@ public class VrMocapClient implements BBSAddonMod
             }
         });
 
-        UIButton leftArm = new UIButton(IKey.raw("Cycle LEFT ARM: FK / BBS IK / Hybrid"), (b) -> VrRecorder.cycleLeftArmMode());
-        UIButton rightArm = new UIButton(IKey.raw("Cycle RIGHT ARM: FK / BBS IK / Hybrid"), (b) -> VrRecorder.cycleRightArmMode());
-        UIButton leftLeg = new UIButton(IKey.raw("Cycle LEFT LEG: FK / BBS IK / Hybrid"), (b) -> VrRecorder.cycleLeftLegMode());
-        UIButton rightLeg = new UIButton(IKey.raw("Cycle RIGHT LEG: FK / BBS IK / Hybrid"), (b) -> VrRecorder.cycleRightLegMode());
-
-        return UI.column(5, 0, 20, arm, leftArm, rightArm, leftLeg, rightLeg);
+        return UI.column(5, 0, 20, blocky, articulated, arm);
     }
 }

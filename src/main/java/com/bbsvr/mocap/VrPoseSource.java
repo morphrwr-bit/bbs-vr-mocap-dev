@@ -7,59 +7,61 @@ import org.vivecraft.api.data.VRBodyPart;
 import org.vivecraft.api.data.VRBodyPartData;
 import org.vivecraft.api.data.VRPose;
 
-/**
- * The only class that touches Vivecraft. It reads the full public pose rather than only the
- * two controller positions, and tolerates body parts that are not tracked in the active FBT mode.
- */
+/** Reads the interpolated headset/controller pose used for per-frame VR rendering. */
 public final class VrPoseSource
 {
     private VrPoseSource()
     {}
 
-    /** @return null when Vivecraft is not active or no world-space pose is available yet */
-    public static VrFrame read()
+    /** @return null when Vivecraft is inactive or its render pose is not available */
+    public static VrFrame readRenderPose()
     {
         VRClientAPI api = VRClientAPI.instance();
-
         if (api == null || !api.isVRActive())
         {
             return null;
         }
 
-        /* This recorder is driven from END_CLIENT_TICK, so use the matching post-tick snapshot. */
-        VRPose pose = api.getPostTickWorldPose();
-
+        VRPose pose = api.getWorldRenderPose();
         if (pose == null)
         {
             return null;
         }
 
         VRBodyPartData head = pose.getHead();
-        VRBodyPartData main = pose.getMainHand();
-        VRBodyPartData off = pose.getOffHand();
-
         if (head == null)
         {
             return null;
         }
 
-        /* Vivecraft's main/off-hand names follow the user's dominant-hand setting. */
+        VRBodyPartData main = pose.getMainHand();
+        VRBodyPartData off = pose.getOffHand();
         VRBodyPartData left = pose.isLeftHanded() ? main : off;
         VRBodyPartData right = pose.isLeftHanded() ? off : main;
 
+        VRBodyPartData waist = pose.getBodyPartData(VRBodyPart.WAIST);
+        float waistYaw = waist == null ? Float.NaN : radiansToDegrees(waist.getYaw());
+
         return new VrFrame(
-            pos(head), rotation(head),
-            pos(left), rotation(left),
-            pos(right), rotation(right),
+            pos(head), radiansToDegrees(head.getYaw()), radiansToDegrees(head.getPitch()), rotation(head),
+            pos(left), rotation(left), pos(right), rotation(right),
             pos(pose.getBodyPartData(VRBodyPart.LEFT_ELBOW)),
             pos(pose.getBodyPartData(VRBodyPart.RIGHT_ELBOW)),
             pos(pose.getBodyPartData(VRBodyPart.LEFT_FOOT)),
             pos(pose.getBodyPartData(VRBodyPart.RIGHT_FOOT)),
+            rotation(pose.getBodyPartData(VRBodyPart.LEFT_FOOT)),
+            rotation(pose.getBodyPartData(VRBodyPart.RIGHT_FOOT)),
             pos(pose.getBodyPartData(VRBodyPart.LEFT_KNEE)),
             pos(pose.getBodyPartData(VRBodyPart.RIGHT_KNEE)),
-            pos(pose.getBodyPartData(VRBodyPart.WAIST)),
-            rotation(pose.getBodyPartData(VRBodyPart.WAIST))
+            pos(waist), rotation(waist), waistYaw,
+            pose.isSeated()
         );
+    }
+
+    /** Vivecraft exposes yaw, pitch and roll in radians; the recorder stores degrees. */
+    private static float radiansToDegrees(double radians)
+    {
+        return (float) Math.toDegrees(radians);
     }
 
     private static Vec3d pos(VRBodyPartData part)
